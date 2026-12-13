@@ -1,0 +1,154 @@
+:root {
+  --ink: #1f2a3a;
+  --parchment: #f7f4ec;
+  --panel: #ffffff;
+  --border: #cfc7b8;
+  --accent: #9a6e2f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: #f7f4ec;
+  border-bottom: 3px solid var(--accent);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.controls input,
+.controls select,
+.controls button {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.controls button {
+  cursor: pointer;
+  background: #ece6d8;
+  color: var(--ink);
+}
+
+.controls button.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  padding: 16px;
+  align-items: start;
+}
+
+.canvas-pane {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+}
+
+#preview-canvas {
+  image-rendering: pixelated;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--ink);
+}
+
+.inspector-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inspector-pane section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.inspector-pane h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 4px;
+}
+
+.diag-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.diag-table th,
+.diag-table td {
+  text-align: left;
+  padding: 4px 2px;
+  border-bottom: 1px solid #ede8dd;
+  vertical-align: top;
+}
+
+.diag-table th {
+  width: 48%;
+  font-weight: 600;
+}
+
+.sample-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
