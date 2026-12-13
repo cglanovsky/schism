@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Schism — Phase 4 Theological Dynamics</title>
+    <title>Schism — Phase 5 Chronicles &amp; Persistence</title>
     <link rel="stylesheet" href="./styles/main.css" />
   </head>
   <body>
@@ -25,6 +25,8 @@
         </label>
         <button id="reroll-btn" type="button">Reroll</button>
         <button id="generate-btn" type="button">New Map</button>
+        <button id="founder-open-btn" type="button">Found Faith</button>
+        <button id="chronicle-open-btn" type="button">Chronicle (0)</button>
         <button id="fog-toggle-btn" type="button">Fog: Active</button>
         <button id="overlay-toggle-btn" type="button">Overlay: Faith</button>
         <button id="center-btn" type="button">Center Unit</button>
@@ -59,16 +61,7 @@
           <h2>Theology &amp; Councils</h2>
           <p id="theology-meta" class="meta-note"></p>
           <div class="action-controls">
-            <div class="inline-pair">
-              <select id="synod-attr-select"></select>
-              <select id="synod-delta-select">
-                <option value="1">+1</option>
-                <option value="-1">-1</option>
-                <option value="2">+2</option>
-                <option value="-2">-2</option>
-              </select>
-            </div>
-            <button id="synod-btn" type="button">Convene Synod</button>
+            <button id="synod-btn" type="button">Convene Synod (45)</button>
             <button id="canonize-btn" type="button">Canonize Saint (0/3 shrines)</button>
             <button id="deeds-btn" type="button">Codify Deeds of the Martyr</button>
             <button id="syncretism-btn" type="button">Syncretism (35)</button>
@@ -79,6 +72,25 @@
         <section>
           <h2>Recent Canon</h2>
           <ul id="canon-list" class="canon-list"></ul>
+        </section>
+        <section>
+          <h2>Campaign Save &amp; JSON</h2>
+          <p id="save-meta" class="meta-note"></p>
+          <div class="action-controls">
+            <div class="inline-two">
+              <button id="save-slot-btn" type="button">Save Slot</button>
+              <button id="load-slot-btn" type="button">Load Slot</button>
+            </div>
+            <div class="inline-two">
+              <button id="load-autosave-btn" type="button">Load Autosave</button>
+              <button id="clear-saves-btn" type="button">Clear Slots</button>
+            </div>
+            <button id="export-json-btn" type="button">Export JSON</button>
+            <label class="file-label">
+              Import JSON
+              <input id="import-json-input" type="file" accept="application/json,.json" />
+            </label>
+          </div>
         </section>
         <section>
           <h2>PNG Sprite Override</h2>
@@ -102,6 +114,51 @@
         </section>
       </aside>
     </main>
+
+    <dialog id="dogma-modal" class="modal-dialog">
+      <div class="modal-card">
+        <h2 id="dogma-modal-title">Dogma Council</h2>
+        <p id="dogma-modal-meta" class="meta-note"></p>
+        <div id="dogma-founder-fields" class="founder-fields" hidden>
+          <label>
+            Faith Name
+            <input id="founder-faith-name" type="text" placeholder="Leave blank for conlang" spellcheck="false" />
+          </label>
+          <label>
+            Adherent Name
+            <input id="founder-adherent-name" type="text" placeholder="Leave blank for conlang" spellcheck="false" />
+          </label>
+        </div>
+        <div class="preset-bar">
+          <button id="preset-balanced-btn" type="button">Balanced</button>
+          <button id="preset-ascetic-btn" type="button">Ascetic</button>
+          <button id="preset-militant-btn" type="button">Militant</button>
+        </div>
+        <div id="dogma-slider-list" class="slider-list"></div>
+        <div class="modal-footer">
+          <button id="dogma-cancel-btn" type="button">Cancel</button>
+          <button id="dogma-apply-btn" type="button" class="primary">Apply</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="chronicle-modal" class="modal-dialog">
+      <div class="modal-card modal-wide">
+        <h2>Sacred Chronicle</h2>
+        <div class="chronicle-toolbar">
+          <select id="chronicle-type-filter"></select>
+          <select id="chronicle-faith-filter"></select>
+          <input id="chronicle-search-input" type="search" placeholder="Search canon…" />
+          <button id="chronicle-sort-btn" type="button">Newest First</button>
+          <button id="chronicle-export-btn" type="button">Export .txt</button>
+        </div>
+        <p id="chronicle-count-meta" class="meta-note"></p>
+        <div id="chronicle-entries" class="chronicle-entries"></div>
+        <div class="modal-footer">
+          <button id="chronicle-close-btn" type="button" class="primary">Close</button>
+        </div>
+      </div>
+    </dialog>
 
     <script type="module" src="./js/main.js"></script>
   </body>
