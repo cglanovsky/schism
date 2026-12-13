@@ -718,7 +718,7 @@ function openChronicleModal() {
 
 function mountLoadedState(loadedState, bannerMessage) {
   state = loadedState;
-  sizeSelect.value = state.sizeKey in appConfig.mapSizes ? state.sizeKey : "small";
+  sizeSelect.value = state.sizeKey in appConfig.mapPresets ? state.sizeKey : "small";
   seedInput.value = state.seed;
   const playerUnits = getPlayerUnits();
   const fallbackUnits = getAllUnits();
