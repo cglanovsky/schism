@@ -15,14 +15,43 @@ export const DOGMA_KEYS = [
   "social_pacification"
 ];
 
-const FAITH_COLORS = [
+export const DEFAULT_LANG_CONFIG = {
+  consonants: ["b", "ç", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "r", "s", "ş", "t", "v", "w", "y", "z"],
+  shortVowels: ["a", "e", "i", "o", "u"],
+  longVowels: ["ā", "ē", "ī", "ō", "ū"],
+  longVowelWeight: 0.25,
+  templates: [
+    { pattern: "CV", weight: 0.48 },
+    { pattern: "CVC", weight: 0.40 },
+    { pattern: "VC", weight: 0.12 }
+  ],
+  syllableWeights: [
+    { count: 1, weight: 0.42 },
+    { count: 2, weight: 0.46 },
+    { count: 3, weight: 0.12 }
+  ],
+  placeJoiner: "'",
+  saintJoiner: "-",
+  forbiddenClusters: [
+    "çş", "şç", "pb", "bp", "kg", "gk", "dt", "td",
+    "jj", "çç", "şş", "sz", "zs", "fv", "vf", "cg",
+    "gc", "şs", "sş", "ww", "yy", "hh"
+  ],
+  religionSuffix: "ism",
+  adherentSuffix: "ite"
+};
+
+export const FAITH_COLORS = [
   "#2F6EA3",
   "#B4433B",
   "#7D4E96",
   "#C47B2B",
   "#2F7F6B",
   "#A6446E",
-  "#586F35"
+  "#586F35",
+  "#3B8296",
+  "#9E5B32",
+  "#6B5CA5"
 ];
 
 const EDGE_OFFSETS = [
@@ -91,7 +120,7 @@ function computeEdgeDepths(size, tiles) {
 
 export function createEmptyState(sizeKey, seed) {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     seed,
     sizeKey,
     turn: 1,
@@ -104,13 +133,15 @@ export function createEmptyState(sizeKey, seed) {
     tileStates: {},
     religions: {},
     units: {},
+    martyrdoms: [],
     pilgrimages: [],
     canon: [],
+    langConfig: DEFAULT_LANG_CONFIG,
     extensions: { activeCrusades: [], excommunicatedIds: [], secularIndexBySettlement: {} }
   };
 }
 
-export function buildCampaignState(world, config) {
+export function buildCampaignState(world, config, langConfig = null) {
   const sim = config.simulation;
   const rng = createRng(hashSeed(`${world.seedText}:state`));
   const state = createEmptyState(world.sizeKey, world.seedText);
@@ -118,6 +149,7 @@ export function buildCampaignState(world, config) {
   state.playerStartTile = world.playerStartTile;
   state.startHamletId = world.startHamletId;
   state.diagnostics = world.diagnostics;
+  state.langConfig = langConfig ?? DEFAULT_LANG_CONFIG;
   state.grid = {
     size: world.grid.size,
     terrain: world.grid.terrain,
@@ -142,6 +174,7 @@ export function buildCampaignState(world, config) {
     state.religions[idKey] = {
       id: rel.id,
       isPlayer: rel.isPlayer,
+      parentReligionId: null,
       name: rel.name,
       adherentName: rel.adherentName,
       color: FAITH_COLORS[rel.id % FAITH_COLORS.length],
@@ -205,7 +238,10 @@ export function buildCampaignState(world, config) {
         candidateReligionId: null,
         dogma: { ...baseDogma },
         structures: [],
+        drift: 0,
+        syncretic: false,
         martyrBonus: 0,
+        martyrFloor: 0,
         martyrTurnsLeft: 0
       };
     }
@@ -229,7 +265,8 @@ export function buildCampaignState(world, config) {
         hp: config.units.proselytizer.hp,
         maxHp: config.units.proselytizer.hp,
         originSettlementId: raw.id,
-        saintName: null
+        saintName: null,
+        shrineTiles: null
       };
     }
   }
@@ -249,7 +286,8 @@ export function buildCampaignState(world, config) {
     hp: config.units.proselytizer.hp,
     maxHp: config.units.proselytizer.hp,
     originSettlementId: world.startHamletId,
-    saintName: null
+    saintName: null,
+    shrineTiles: null
   };
 
   return state;
@@ -272,6 +310,9 @@ export function hydrateState(rawText) {
   const parsed = typeof rawText === "string" ? JSON.parse(rawText) : rawText;
   return {
     ...parsed,
+    martyrdoms: parsed.martyrdoms ?? [],
+    pilgrimages: parsed.pilgrimages ?? [],
+    langConfig: parsed.langConfig ?? DEFAULT_LANG_CONFIG,
     grid: {
       size: parsed.grid.size,
       terrain: Uint8Array.from(parsed.grid.terrain),
