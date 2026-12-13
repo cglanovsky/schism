@@ -10,11 +10,18 @@
   box-sizing: border-box;
 }
 
+html,
 body {
+  height: 100%;
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
   background: var(--parchment);
   color: var(--ink);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
 }
 
 .topbar {
@@ -22,8 +29,8 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
+  gap: 10px;
+  padding: 10px 16px;
   background: var(--ink);
   color: #f7f4ec;
   border-bottom: 3px solid var(--accent);
@@ -32,7 +39,7 @@ body {
 .topbar h1 {
   margin: 0;
   font-family: Georgia, serif;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   letter-spacing: 0.04em;
 }
 
@@ -40,26 +47,29 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .controls label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
+  gap: 5px;
+  font-size: 0.82rem;
 }
 
 .controls input,
 .controls select,
-.controls button {
-  padding: 6px 10px;
-  font-size: 0.85rem;
+.controls button,
+.sprite-controls select,
+.sprite-controls button {
+  padding: 5px 9px;
+  font-size: 0.82rem;
   border: 1px solid var(--border);
   border-radius: 4px;
 }
 
-.controls button {
+.controls button,
+.sprite-controls button {
   cursor: pointer;
   background: #ece6d8;
   color: var(--ink);
@@ -72,48 +82,54 @@ body {
   font-weight: 600;
 }
 
-.layout {
+.workspace {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 16px;
-  padding: 16px;
-  align-items: start;
-}
-
-.canvas-pane {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 12px;
   padding: 12px;
-  overflow: auto;
-  display: flex;
-  justify-content: center;
 }
 
-#preview-canvas {
-  image-rendering: pixelated;
-  max-width: 100%;
-  height: auto;
+.viewport {
+  position: relative;
+  min-height: 360px;
+  background: #1b222c;
   border: 1px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
 }
 
-.inspector-pane {
+#map-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#map-canvas:active {
+  cursor: grabbing;
+}
+
+.inspector {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  overflow-y: auto;
 }
 
-.inspector-pane section {
+.inspector section {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 12px;
+  padding: 11px;
 }
 
-.inspector-pane h2 {
+.inspector h2 {
   margin: 0 0 8px;
   font-family: Georgia, serif;
-  font-size: 1rem;
+  font-size: 0.96rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: 4px;
 }
@@ -121,7 +137,7 @@ body {
 .diag-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .diag-table th,
@@ -133,22 +149,20 @@ body {
 }
 
 .diag-table th {
-  width: 48%;
+  width: 44%;
   font-weight: 600;
 }
 
-.sample-list {
-  margin: 0;
-  padding-left: 16px;
-  font-size: 0.82rem;
-  line-height: 1.45;
+.sprite-controls {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  font-size: 0.8rem;
 }
 
 @media (max-width: 900px) {
-  .layout {
+  .workspace {
     grid-template-columns: 1fr;
+    grid-template-rows: 60vh auto;
   }
 }
