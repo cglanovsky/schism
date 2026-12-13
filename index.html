@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Schism — Phase 1 Map &amp; Conlang Preview</title>
+    <title>Schism — Phase 2 Chunked Isometric Renderer</title>
     <link rel="stylesheet" href="./styles/main.css" />
   </head>
   <body>
@@ -11,7 +11,7 @@
       <h1>Schism</h1>
       <div class="controls">
         <label>
-          Map Size
+          Map
           <select id="size-select">
             <option value="small">Small (60×60)</option>
             <option value="medium">Medium (120×120)</option>
@@ -22,29 +22,53 @@
           Seed
           <input id="seed-input" type="text" spellcheck="false" />
         </label>
-        <button id="reroll-btn" type="button">Reroll Seed</button>
+        <button id="reroll-btn" type="button">Reroll</button>
         <button id="generate-btn" type="button" class="primary">Generate</button>
+        <button id="fog-toggle-btn" type="button">Fog: Active</button>
+        <button id="center-btn" type="button">Center Unit</button>
       </div>
     </header>
 
-    <main class="layout">
-      <section class="canvas-pane">
-        <canvas id="preview-canvas"></canvas>
-      </section>
-      <aside class="inspector-pane">
+    <main class="workspace">
+      <div class="viewport">
+        <canvas id="map-canvas"></canvas>
+      </div>
+      <aside class="inspector">
         <section>
-          <h2>Map Invariants</h2>
+          <h2>Picked Tile</h2>
           <table class="diag-table">
-            <tbody id="diagnostics-body"></tbody>
+            <tbody id="tile-body"></tbody>
           </table>
         </section>
         <section>
-          <h2>Generated Names</h2>
-          <ul id="samples-body" class="sample-list"></ul>
+          <h2>Renderer &amp; Grid</h2>
+          <table class="diag-table">
+            <tbody id="perf-body"></tbody>
+          </table>
+        </section>
+        <section>
+          <h2>PNG Sprite Override</h2>
+          <div class="sprite-controls">
+            <select id="sprite-target">
+              <option value="terrain:grassland">terrain:grassland</option>
+              <option value="terrain:savannah">terrain:savannah</option>
+              <option value="terrain:desert">terrain:desert</option>
+              <option value="terrain:forest">terrain:forest</option>
+              <option value="terrain:mountain">terrain:mountain</option>
+              <option value="settlements:hamlet">settlements:hamlet</option>
+              <option value="settlements:town">settlements:town</option>
+              <option value="settlements:rival_major">settlements:rival_major</option>
+              <option value="units:proselytizer">units:proselytizer</option>
+              <option value="units:zealot">units:zealot</option>
+              <option value="units:saint">units:saint</option>
+            </select>
+            <input id="sprite-file" type="file" accept="image/png" />
+            <button id="sprite-clear" type="button">Reset to Procedural</button>
+          </div>
         </section>
       </aside>
     </main>
 
-    <script type="module" src="./js/phase1-preview.js"></script>
+    <script type="module" src="./js/main.js"></script>
   </body>
 </html>
