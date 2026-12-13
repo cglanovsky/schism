@@ -16,7 +16,7 @@
       "src": "./assets/sprites/settlements/town.png",
       "anchorX": 0.5,
       "anchorY": 0.52,
-      "scale": 0.92
+      "scale": 1.0
     },
     "rival_major": {
       "src": "./assets/sprites/settlements/town.png",
