@@ -1,0 +1,28 @@
+{
+  "mapPresets": {
+    "small": { "label": "Small", "size": 60, "rivalCount": 2 },
+    "medium": { "label": "Medium", "size": 120, "rivalCount": 4 },
+    "large": { "label": "Large", "size": 180, "rivalCount": 6 }
+  },
+  "terrain": {
+    "shallows": { "id": 0, "category": "water", "color": "#85C2DE", "passable": false, "mpCost": null },
+    "sea": { "id": 1, "category": "water", "color": "#3D7EA6", "passable": false, "mpCost": null },
+    "ocean": { "id": 2, "category": "water", "color": "#1D4769", "passable": false, "mpCost": null },
+    "grassland": { "id": 3, "category": "land", "color": "#9DC478", "passable": true, "mpCost": 1.0 },
+    "savannah": { "id": 4, "category": "land", "color": "#DFBF76", "passable": true, "mpCost": 1.0 },
+    "desert": { "id": 5, "category": "land", "color": "#E6D7A4", "passable": true, "mpCost": 1.5 },
+    "forest": { "id": 6, "category": "land", "color": "#466E4B", "passable": true, "mpCost": 1.5 },
+    "mountain": { "id": 7, "category": "land", "color": "#665E57", "passable": false, "mpCost": null }
+  },
+  "generation": {
+    "targetInteriorWaterRatio": 0.125,
+    "minInteriorWaterRatio": 0.10,
+    "maxInteriorWaterRatio": 0.15,
+    "targetSettlementRatio": 0.06,
+    "rivalTilesMin": 14,
+    "rivalTilesMax": 22,
+    "townTilesMin": 4,
+    "townTilesMax": 12,
+    "hamletChance": 0.45
+  }
+}
