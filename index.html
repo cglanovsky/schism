@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Schism — Phase 1 Map &amp; Conlang Preview</title>
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Schism</h1>
+      <div class="controls">
+        <label>
+          Map Size
+          <select id="size-select">
+            <option value="small">Small (60×60)</option>
+            <option value="medium">Medium (120×120)</option>
+            <option value="large">Large (180×180)</option>
+          </select>
+        </label>
+        <label>
+          Seed
+          <input id="seed-input" type="text" spellcheck="false" />
+        </label>
+        <button id="reroll-btn" type="button">Reroll Seed</button>
+        <button id="generate-btn" type="button" class="primary">Generate</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="canvas-pane">
+        <canvas id="preview-canvas"></canvas>
+      </section>
+      <aside class="inspector-pane">
+        <section>
+          <h2>Map Invariants</h2>
+          <table class="diag-table">
+            <tbody id="diagnostics-body"></tbody>
+          </table>
+        </section>
+        <section>
+          <h2>Generated Names</h2>
+          <ul id="samples-body" class="sample-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="./js/phase1-preview.js"></script>
+  </body>
+</html>
