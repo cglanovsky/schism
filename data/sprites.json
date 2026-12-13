@@ -29,7 +29,7 @@
     "proselytizer": {
       "src": "./assets/sprites/units/proselytizer.png",
       "anchorX": 0.5,
-      "anchorY": 0.7,
+      "anchorY": 0.8,
       "scale": 1.0
     },
     "zealot": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
