@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Schism — Phase 3 Core Turn Simulation</title>
+    <title>Schism — Phase 4 Theological Dynamics</title>
     <link rel="stylesheet" href="./styles/main.css" />
   </head>
   <body>
@@ -26,6 +26,7 @@
         <button id="reroll-btn" type="button">Reroll</button>
         <button id="generate-btn" type="button">New Map</button>
         <button id="fog-toggle-btn" type="button">Fog: Active</button>
+        <button id="overlay-toggle-btn" type="button">Overlay: Faith</button>
         <button id="center-btn" type="button">Center Unit</button>
         <button id="end-turn-btn" type="button" class="primary">End Turn</button>
       </div>
@@ -51,7 +52,33 @@
             <button id="build-btn" type="button">Build Structure</button>
             <button id="train-pros-btn" type="button">Train Proselytizer</button>
             <button id="train-zealot-btn" type="button">Train Zealot</button>
+            <button id="saint-role-btn" type="button">Toggle Saint Role</button>
           </div>
+        </section>
+        <section>
+          <h2>Theology &amp; Councils</h2>
+          <p id="theology-meta" class="meta-note"></p>
+          <div class="action-controls">
+            <div class="inline-pair">
+              <select id="synod-attr-select"></select>
+              <select id="synod-delta-select">
+                <option value="1">+1</option>
+                <option value="-1">-1</option>
+                <option value="2">+2</option>
+                <option value="-2">-2</option>
+              </select>
+            </div>
+            <button id="synod-btn" type="button">Convene Synod</button>
+            <button id="canonize-btn" type="button">Canonize Saint (0/3 shrines)</button>
+            <button id="deeds-btn" type="button">Codify Deeds of the Martyr</button>
+            <button id="syncretism-btn" type="button">Syncretism (35)</button>
+            <button id="inquisition-btn" type="button">Inquisition (30)</button>
+            <button id="reformation-btn" type="button">Reformation (60)</button>
+          </div>
+        </section>
+        <section>
+          <h2>Recent Canon</h2>
+          <ul id="canon-list" class="canon-list"></ul>
         </section>
         <section>
           <h2>PNG Sprite Override</h2>
