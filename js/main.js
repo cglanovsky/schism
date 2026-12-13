@@ -6,7 +6,7 @@ import {
   createChunkedRenderer,
   updateFogOfWar
 } from "./renderer.js";
-import { buildCampaignState } from "./state.js";
+import { DOGMA_KEYS, buildCampaignState } from "./state.js";
 import {
   getReachableTiles,
   moveUnit,
@@ -15,6 +15,15 @@ import {
   attackUnit,
   buildStructure,
   trainUnit,
+  codifyDeedsOfMartyr,
+  getSynodBudget,
+  conveneSynod,
+  getUnboundShrineTiles,
+  canonizeLivingSaint,
+  toggleSaintRole,
+  performSyncretism,
+  runInquisition,
+  launchReformation,
   endTurn
 } from "./simulation.js";
 
@@ -23,6 +32,7 @@ const seedInput = document.getElementById("seed-input");
 const rerollBtn = document.getElementById("reroll-btn");
 const generateBtn = document.getElementById("generate-btn");
 const fogToggleBtn = document.getElementById("fog-toggle-btn");
+const overlayToggleBtn = document.getElementById("overlay-toggle-btn");
 const centerBtn = document.getElementById("center-btn");
 const endTurnBtn = document.getElementById("end-turn-btn");
 const statusLine = document.getElementById("status-line");
@@ -32,6 +42,17 @@ const structureSelect = document.getElementById("structure-select");
 const buildBtn = document.getElementById("build-btn");
 const trainProsBtn = document.getElementById("train-pros-btn");
 const trainZealotBtn = document.getElementById("train-zealot-btn");
+const saintRoleBtn = document.getElementById("saint-role-btn");
+const canonizeBtn = document.getElementById("canonize-btn");
+const deedsBtn = document.getElementById("deeds-btn");
+const syncretismBtn = document.getElementById("syncretism-btn");
+const inquisitionBtn = document.getElementById("inquisition-btn");
+const reformationBtn = document.getElementById("reformation-btn");
+const synodAttrSelect = document.getElementById("synod-attr-select");
+const synodDeltaSelect = document.getElementById("synod-delta-select");
+const synodBtn = document.getElementById("synod-btn");
+const theologyMeta = document.getElementById("theology-meta");
+const canonList = document.getElementById("canon-list");
 const spriteTargetSelect = document.getElementById("sprite-target");
 const spriteFileInput = document.getElementById("sprite-file");
 const spriteClearBtn = document.getElementById("sprite-clear");
@@ -44,6 +65,7 @@ let spriteRegistry = null;
 let renderer = null;
 let state = null;
 let fogEnabled = true;
+let overlayMode = "faith";
 let activeUnitId = null;
 let selectedTile = null;
 let hoveredTile = null;
@@ -71,6 +93,7 @@ function syncUnitsAndReachable() {
   if (!state) return;
   const list = getAllUnits();
   renderer.setUnits(list);
+  renderer.setPilgrimages(state.pilgrimages);
   const active = activeUnitId ? state.units[activeUnitId] : null;
   if (active && active.isPlayer) {
     const map = getReachableTiles(state, active.id, appConfig);
@@ -114,8 +137,32 @@ function refreshHud() {
   if (!state) return;
   const faith = state.religions["0"];
   const active = activeUnitId ? state.units[activeUnitId] : null;
-  const mpText = active ? `${active.type} (${active.mp.toFixed(1)}/${active.maxMp.toFixed(1)} MP)` : "No unit selected";
-  hudSummary.textContent = `Turn ${state.turn} · Treasury ${state.treasury} · ${faith.name} (${faith.adherentName}) · ${mpText}`;
+  const unitLabel = active
+    ? active.type === "saint"
+      ? `${active.saintName} [${active.role}] (${active.mp.toFixed(1)} MP)`
+      : `${active.type} (${active.mp.toFixed(1)}/${active.maxMp.toFixed(1)} MP)`
+    : "No unit";
+  hudSummary.textContent = `Turn ${state.turn} · Treasury ${state.treasury} · ${faith.name} (${faith.adherentName}) · ${unitLabel}`;
+}
+
+function refreshCanonAndTheologyMeta() {
+  if (!state) return;
+  const lock = state.scripture?.lockStrength ?? 0;
+  const chapters = state.scripture?.chapters?.length ?? 0;
+  const shrines = getUnboundShrineTiles(state, 0).length;
+  const holy =
+    state.holyCitySettlementId !== null
+      ? state.settlements[String(state.holyCitySettlementId)]?.name ?? "None"
+      : "None";
+  theologyMeta.textContent = `Holy City: ${holy} · Scripture: ${chapters} ch (lock ${lock}, synod budget ${getSynodBudget(state)}) · Unbound shrines: ${shrines}/3 · Pilgrimages: ${state.pilgrimages.length}`;
+
+  canonList.replaceChildren();
+  const recent = state.canon.slice(-6).reverse();
+  for (let i = 0; i < recent.length; i++) {
+    const li = document.createElement("li");
+    li.textContent = `T${recent[i].turn}: ${recent[i].text}`;
+    canonList.append(li);
+  }
 }
 
 function refreshActionButtons() {
@@ -124,8 +171,16 @@ function refreshActionButtons() {
     buildBtn.disabled = true;
     trainProsBtn.disabled = true;
     trainZealotBtn.disabled = true;
+    saintRoleBtn.disabled = true;
+    canonizeBtn.disabled = true;
+    deedsBtn.disabled = true;
+    syncretismBtn.disabled = true;
+    inquisitionBtn.disabled = true;
+    reformationBtn.disabled = true;
+    synodBtn.disabled = true;
     return;
   }
+
   const active = activeUnitId ? state.units[activeUnitId] : null;
   const activeOnSelected =
     active &&
@@ -157,6 +212,44 @@ function refreshActionButtons() {
   const hasOrder = ownedByPlayer && ts.structures.includes("militant_order");
   trainZealotBtn.disabled = !hasOrder || state.treasury < appConfig.units.zealot.cost;
   trainZealotBtn.textContent = `Train Zealot (${appConfig.units.zealot.cost})`;
+
+  const isSaint = Boolean(active && active.isPlayer && active.type === "saint");
+  saintRoleBtn.disabled = !isSaint;
+  saintRoleBtn.textContent = isSaint
+    ? `Saint Role: ${active.role === "zealot" ? "Zealot" : "Proselytizer"}`
+    : "Toggle Saint Role";
+
+  const freeShrines = getUnboundShrineTiles(state, 0).length;
+  canonizeBtn.disabled = freeShrines < 3;
+  canonizeBtn.textContent = `Canonize Saint (${Math.min(3, freeShrines)}/3 shrines)`;
+
+  const uncodifiedMartyr = (state.martyrdoms ?? []).some((m) => m.religionId === 0 && !m.codified);
+  deedsBtn.disabled = !uncodifiedMartyr || state.treasury < 15;
+
+  const settle = ts ? state.settlements[String(ts.settlementId)] : null;
+  const localPresence = Boolean(
+    settle &&
+      (settle.tiles.some((idx) => state.tileStates[String(idx)]?.dominantReligionId === 0) ||
+        activeOnSelected)
+  );
+  syncretismBtn.disabled = !ts || ownedByPlayer || !localPresence || state.treasury < 35;
+
+  const hasCourt = Boolean(
+    settle &&
+      settle.tiles.some((idx) =>
+        state.tileStates[String(idx)]?.structures.includes("ecclesiastical_court")
+      )
+  );
+  inquisitionBtn.disabled = !ownedByPlayer || !hasCourt || state.treasury < 30;
+  reformationBtn.disabled = !ownedByPlayer || state.treasury < 60;
+
+  const synodReady = !state.activeSynod || state.turn >= state.activeSynod.nextAllowedTurn;
+  synodBtn.disabled = !synodReady || state.treasury < 32;
+  synodBtn.textContent = synodReady
+    ? "Convene Synod"
+    : `Synod Cooldown (T${state.activeSynod.nextAllowedTurn})`;
+
+  refreshCanonAndTheologyMeta();
 }
 
 function renderTileInspector(tile) {
@@ -184,7 +277,14 @@ function renderTileInspector(tile) {
       hidden || !settle ? "Wilderness" : `${settle.name} (${settle.tier}, ${settle.tiles.length} tiles)`
     ],
     ["Tile Pop / Depth", hidden || !ts ? "—" : `${ts.pop} (d=${ts.edgeDepth})`],
-    ["Tile Faith", hidden || !ts ? "—" : domFaith ? `${domFaith.name}` : `Folk (${ts.progress.toFixed(0)}%)`],
+    ["Tile Faith", hidden || !ts ? "—" : domFaith ? `${domFaith.name}${ts.syncretic ? " (syncretic)" : ""}` : `Folk (${ts.progress.toFixed(0)}%)`],
+    ["Heresy Drift", hidden || !ts ? "—" : `${(ts.drift ?? 0).toFixed(1)} / 100`],
+    [
+      "Martyr Aura",
+      hidden || !ts || (ts.martyrBonus ?? 0) <= 0
+        ? "None"
+        : `+${Math.round(ts.martyrBonus * 100)}% (${ts.martyrTurnsLeft}t left)`
+    ],
     ["Unrest", hidden || !settle ? "—" : `${settle.unrest.toFixed(1)} / 100`],
     [
       "Structures",
@@ -206,7 +306,7 @@ function renderTileInspector(tile) {
   refreshActionButtons();
 }
 
-function populateStructureOptions() {
+function populateSelectors() {
   structureSelect.replaceChildren();
   const keys = Object.keys(appConfig.structures);
   for (let i = 0; i < keys.length; i++) {
@@ -216,12 +316,21 @@ function populateStructureOptions() {
     opt.textContent = `${appConfig.structures[k].label} (${appConfig.structures[k].cost})`;
     structureSelect.append(opt);
   }
+
+  synodAttrSelect.replaceChildren();
+  const attrs = appConfig.dogmaAttributes ?? DOGMA_KEYS.map((k) => ({ key: k, label: k }));
+  for (let i = 0; i < attrs.length; i++) {
+    const opt = document.createElement("option");
+    opt.value = attrs[i].key;
+    opt.textContent = attrs[i].label;
+    synodAttrSelect.append(opt);
+  }
 }
 
 function startNewCampaign() {
   const seed = seedInput.value.trim() || "schism-1042";
   const world = generateMap(sizeSelect.value, seed, appConfig, langConfig);
-  state = buildCampaignState(world, appConfig);
+  state = buildCampaignState(world, appConfig, langConfig);
   activeUnitId = "u-player-0";
   const startUnit = state.units[activeUnitId];
   selectedTile = {
@@ -236,6 +345,9 @@ function startNewCampaign() {
     const ts = state.tileStates[String(tileIdx)];
     if (!ts) return null;
     return {
+      hasFaith: ts.dominantReligionId !== null,
+      drift: ts.drift ?? 0,
+      hasMartyrAura: (ts.martyrBonus ?? 0) > 0,
       faithColor:
         ts.dominantReligionId !== null
           ? state.religions[String(ts.dominantReligionId)]?.color ?? null
@@ -250,7 +362,7 @@ function startNewCampaign() {
   renderer.centerOnTile(startUnit.gx, startUnit.gy);
   refreshHud();
   renderTileInspector(selectedTile);
-  statusLine.textContent = "Select a highlighted tile to move your proselytizer onto the neighboring hamlet.";
+  statusLine.textContent = "Step onto the neighboring hamlet to found your fold, build 3 shrines for a Living Saint, or toggle the Drift heatmap.";
   window.schismState = state;
 }
 
@@ -272,7 +384,10 @@ function handleTileClick(tile) {
     syncUnitsAndReachable();
     refreshHud();
     renderTileInspector(tile);
-    statusLine.textContent = `Selected ${unitHere.type} (${unitHere.mp.toFixed(1)} MP left).`;
+    statusLine.textContent =
+      unitHere.type === "saint"
+        ? `Selected Living Saint ${unitHere.saintName} (${unitHere.role}).`
+        : `Selected ${unitHere.type} (${unitHere.mp.toFixed(1)} MP left).`;
     return;
   }
 
@@ -284,7 +399,7 @@ function handleTileClick(tile) {
       refreshHud();
       renderTileInspector(tile);
       statusLine.textContent = atk.defeated
-        ? `Defeated rival unit (${atk.damage} dmg).`
+        ? `Defeated rival unit (${atk.damage} dmg${atk.martyrTriggered ? ", martyr aura roused" : ""}).`
         : `Struck rival unit for ${atk.damage} damage.`;
       return;
     }
@@ -362,6 +477,12 @@ function attachEvents() {
     if (selectedTile) renderTileInspector(selectedTile);
   });
 
+  overlayToggleBtn.addEventListener("click", () => {
+    overlayMode = overlayMode === "faith" ? "drift" : "faith";
+    overlayToggleBtn.textContent = overlayMode === "faith" ? "Overlay: Faith" : "Overlay: Drift Heatmap";
+    renderer.setOverlayMode(overlayMode);
+  });
+
   centerBtn.addEventListener("click", () => {
     const active = (activeUnitId && state.units[activeUnitId]) || state.units["u-player-0"];
     if (active) renderer.centerOnTile(active.gx, active.gy);
@@ -390,9 +511,12 @@ function attachEvents() {
     const res = buildStructure(state, selectedTile.index, key, appConfig, 0);
     if (res.ok) {
       renderer.markTileDirty(selectedTile.index);
+      syncUnitsAndReachable();
       refreshHud();
       renderTileInspector(selectedTile);
-      statusLine.textContent = `Built ${appConfig.structures[key].label}.`;
+      statusLine.textContent = res.saintSpawned
+        ? `Built Shrine and canonized Living Saint ${res.saintSpawned.saintName}!`
+        : `Built ${appConfig.structures[key].label}.`;
     }
   });
 
@@ -420,6 +544,87 @@ function attachEvents() {
     }
   });
 
+  saintRoleBtn.addEventListener("click", () => {
+    if (!activeUnitId) return;
+    const res = toggleSaintRole(state, activeUnitId, appConfig);
+    if (res.ok) {
+      refreshHud();
+      if (selectedTile) renderTileInspector(selectedTile);
+      statusLine.textContent = `${res.saintName} shifted to ${res.role} stance.`;
+    }
+  });
+
+  canonizeBtn.addEventListener("click", () => {
+    const res = canonizeLivingSaint(state, 0, appConfig);
+    if (res.ok) {
+      activeUnitId = res.unitId;
+      syncUnitsAndReachable();
+      refreshHud();
+      if (selectedTile) renderTileInspector(selectedTile);
+      statusLine.textContent = `Living Saint ${res.saintName} consecrated across 3 shrines.`;
+    }
+  });
+
+  deedsBtn.addEventListener("click", () => {
+    const res = codifyDeedsOfMartyr(state, null, 0);
+    if (res.ok) {
+      renderer.markAllChunksDirty();
+      refreshHud();
+      if (selectedTile) renderTileInspector(selectedTile);
+      statusLine.textContent = `Codified ${res.title} (-${res.cost} treasury, lock ${res.lockStrength}).`;
+    }
+  });
+
+  syncretismBtn.addEventListener("click", () => {
+    if (!selectedTile) return;
+    const res = performSyncretism(state, selectedTile.index, 0);
+    if (res.ok) {
+      renderer.markTileDirty(selectedTile.index);
+      refreshFog();
+      syncUnitsAndReachable();
+      refreshHud();
+      renderTileInspector(selectedTile);
+      statusLine.textContent = `Syncretic rite blended local tradition in ${res.settlementName}.`;
+    }
+  });
+
+  inquisitionBtn.addEventListener("click", () => {
+    if (!selectedTile) return;
+    const res = runInquisition(state, selectedTile.index, appConfig, 0);
+    if (res.ok) {
+      renderer.markTileDirty(selectedTile.index);
+      syncUnitsAndReachable();
+      refreshHud();
+      renderTileInspector(selectedTile);
+      statusLine.textContent = `Inquisition lowered drift to ${res.drift} (settlement unrest ${res.unrest}).`;
+    }
+  });
+
+  reformationBtn.addEventListener("click", () => {
+    if (!selectedTile) return;
+    const res = launchReformation(state, selectedTile.index, 0);
+    if (res.ok) {
+      renderer.markAllChunksDirty();
+      refreshHud();
+      renderTileInspector(selectedTile);
+      statusLine.textContent = `Reformation shifted Holy City to ${res.holyCityName} (lock ${res.lockStrength}).`;
+    }
+  });
+
+  synodBtn.addEventListener("click", () => {
+    const key = synodAttrSelect.value;
+    const delta = Number(synodDeltaSelect.value);
+    const res = conveneSynod(state, { [key]: delta }, appConfig);
+    if (res.ok) {
+      renderer.markAllChunksDirty();
+      refreshHud();
+      if (selectedTile) renderTileInspector(selectedTile);
+      statusLine.textContent = `Synod enacted: ${res.summary}.`;
+    } else {
+      statusLine.textContent = `Synod blocked: ${res.reason}.`;
+    }
+  });
+
   endTurnBtn.addEventListener("click", () => {
     const summary = endTurn(state, appConfig);
     renderer.markAllChunksDirty();
@@ -427,7 +632,10 @@ function attachEvents() {
     syncUnitsAndReachable();
     refreshHud();
     if (selectedTile) renderTileInspector(selectedTile);
-    statusLine.textContent = `Turn ${summary.turn} begun (+${summary.playerIncome} offerings collected).`;
+    const extras = [];
+    if (summary.pilgrimagePulses.length > 0) extras.push(`${summary.pilgrimagePulses.length} pilgrimage pulse(s)`);
+    if (summary.schisms.length > 0) extras.push(`${summary.schisms.length} schism(s)`);
+    statusLine.textContent = `Turn ${summary.turn} (+${summary.playerIncome} offerings${extras.length ? `; ${extras.join(", ")}` : ""}).`;
   });
 
   spriteFileInput.addEventListener("change", async () => {
@@ -459,7 +667,7 @@ async function boot() {
   langConfig = await langRes.json();
   const spriteManifest = await spriteRes.json();
 
-  populateStructureOptions();
+  populateSelectors();
   spriteRegistry = createSpriteRegistry(spriteManifest, () => {
     renderer.markAllChunksDirty();
   });
