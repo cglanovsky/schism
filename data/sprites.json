@@ -1,0 +1,23 @@
+{
+  "baseTileSize": { "w": 64, "h": 32 },
+  "terrain": {
+    "shallows": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "sea": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "ocean": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "grassland": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "savannah": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "desert": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "forest": { "src": null, "anchorX": 0.5, "anchorY": 0.5, "scale": 1.0 },
+    "mountain": { "src": null, "anchorX": 0.5, "anchorY": 0.72, "scale": 1.0 }
+  },
+  "settlements": {
+    "hamlet": { "src": null, "anchorX": 0.5, "anchorY": 0.75, "scale": 1.0 },
+    "town": { "src": null, "anchorX": 0.5, "anchorY": 0.75, "scale": 1.0 },
+    "rival_major": { "src": null, "anchorX": 0.5, "anchorY": 0.78, "scale": 1.0 }
+  },
+  "units": {
+    "proselytizer": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
+    "zealot": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
+    "saint": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.08 }
+  }
+}
