@@ -1,5 +1,32 @@
 import { TERRAIN_NAMES } from "./mapgen.js";
 import { DOGMA_KEYS } from "./state.js";
+import {
+  registerMartyrdom,
+  tickMartyrdoms,
+  codifyDeedsOfMartyr,
+  getSynodBudget,
+  conveneSynod,
+  getUnboundShrineTiles,
+  canonizeLivingSaint,
+  toggleSaintRole,
+  tickPilgrimages,
+  tickHeresyDriftAndSchisms,
+  performSyncretism,
+  runInquisition,
+  launchReformation
+} from "./theology.js";
+
+export {
+  codifyDeedsOfMartyr,
+  getSynodBudget,
+  conveneSynod,
+  getUnboundShrineTiles,
+  canonizeLivingSaint,
+  toggleSaintRole,
+  performSyncretism,
+  runInquisition,
+  launchReformation
+};
 
 const MAX_DOGMA_DIST = Math.sqrt(DOGMA_KEYS.length * 100);
 const EDGE_DIRS = [
@@ -304,10 +331,14 @@ export function convertTile(state, unitId, tileIndex, config) {
     ts.dominantReligionId = unit.religionId;
     ts.candidateReligionId = null;
     ts.progress = 100;
+    ts.drift = 0;
     ts.dogma = { ...state.religions[String(unit.religionId)].dogma };
 
     const settle = state.settlements[String(ts.settlementId)];
     const faithName = state.religions[String(unit.religionId)].name;
+    if (!hadPriorFaithTile && unit.religionId === 0 && state.holyCitySettlementId === null) {
+      state.holyCitySettlementId = ts.settlementId;
+    }
     appendCanon(
       state,
       hadPriorFaithTile ? "tile_converted" : "first_conversion",
@@ -344,19 +375,9 @@ export function attackUnit(state, attackerId, defenderId, config) {
   if (defender.hp <= 0) {
     defeated = true;
     const defTile = defender.gy * state.grid.size + defender.gx;
-    const ts = state.tileStates[String(defTile)];
-    if (defender.type === "proselytizer" && ts) {
-      ts.martyrBonus = 0.65;
-      ts.martyrTurnsLeft = 12;
+    if (defender.type === "proselytizer" && state.tileStates[String(defTile)]) {
+      registerMartyrdom(state, defTile, defender);
       martyrTriggered = true;
-      appendCanon(
-        state,
-        "martyrdom",
-        defTile,
-        defender.religionId,
-        defender.id,
-        `Unarmed proselytizer martyred at ${state.settlements[String(ts.settlementId)].name}.`
-      );
     }
     delete state.units[defenderId];
   }
@@ -386,7 +407,14 @@ export function buildStructure(state, tileIndex, structureKey, config, religionI
     null,
     `Constructed ${spec.label} in ${settle.name}.`
   );
-  return { ok: true, treasury: getReligionTreasury(state, religionId) };
+
+  let saintSpawned = null;
+  if (structureKey === "shrine" && getUnboundShrineTiles(state, religionId).length >= 3) {
+    const res = canonizeLivingSaint(state, religionId, config);
+    if (res.ok) saintSpawned = res;
+  }
+
+  return { ok: true, treasury: getReligionTreasury(state, religionId), saintSpawned };
 }
 
 export function trainUnit(state, tileIndex, unitType, config, religionId = 0) {
@@ -422,7 +450,8 @@ export function trainUnit(state, tileIndex, unitType, config, religionId = 0) {
     hp: spec.hp,
     maxHp: spec.hp,
     originSettlementId: ts.settlementId,
-    saintName: null
+    saintName: null,
+    shrineTiles: null
   };
 
   return { ok: true, unitId: id, cost };
@@ -468,6 +497,8 @@ export function endTurn(state, config) {
   stepRivalUnits(state, config);
   state.turn += 1;
 
+  tickMartyrdoms(state);
+
   const unitKeys = Object.keys(state.units);
   for (let i = 0; i < unitKeys.length; i++) {
     const u = state.units[unitKeys[i]];
@@ -508,9 +539,14 @@ export function endTurn(state, config) {
     recalculateSettlementUnrest(state, settleKeys[i], config);
   }
 
+  const pilgrimagePulses = tickPilgrimages(state);
+  const schisms = tickHeresyDriftAndSchisms(state, config);
+
   return {
     turn: state.turn,
     treasury: state.treasury,
-    playerIncome: Math.round(incomeByReligion.get(0) ?? 0)
+    playerIncome: Math.round(incomeByReligion.get(0) ?? 0),
+    pilgrimagePulses,
+    schisms
   };
 }
