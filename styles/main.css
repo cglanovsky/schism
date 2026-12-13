@@ -43,6 +43,11 @@ body {
   letter-spacing: 0.04em;
 }
 
+.hud-summary {
+  font-size: 0.82rem;
+  color: #e8e2d5;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -60,6 +65,8 @@ body {
 .controls input,
 .controls select,
 .controls button,
+.action-controls select,
+.action-controls button,
 .sprite-controls select,
 .sprite-controls button {
   padding: 5px 9px;
@@ -68,14 +75,18 @@ body {
   border-radius: 4px;
 }
 
-.controls button,
-.sprite-controls button {
+button {
   cursor: pointer;
   background: #ece6d8;
   color: var(--ink);
 }
 
-.controls button.primary {
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+button.primary {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
@@ -110,6 +121,18 @@ body {
 
 #map-canvas:active {
   cursor: grabbing;
+}
+
+.status-banner {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: rgba(27, 34, 44, 0.86);
+  color: #f7f4ec;
+  font-size: 0.8rem;
+  pointer-events: none;
 }
 
 .inspector {
@@ -153,10 +176,11 @@ body {
   font-weight: 600;
 }
 
+.action-controls,
 .sprite-controls {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   font-size: 0.8rem;
 }
 
