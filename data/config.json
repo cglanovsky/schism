@@ -24,5 +24,40 @@
     "townTilesMin": 4,
     "townTilesMax": 12,
     "hamletChance": 0.45
+  },
+  "dogmaAttributes": [
+    { "key": "explanatory_power", "label": "Explanatory Power", "negPole": "Mystical / Apophatic", "posPole": "Empirical / Cosmological" },
+    { "key": "righteousness", "label": "Righteousness", "negPole": "Pluralist / Humble", "posPole": "Exclusivist / Chosen" },
+    { "key": "code_of_ethics", "label": "Code of Ethics", "negPole": "Contextual / Merciful", "posPole": "Deontological / Strict" },
+    { "key": "lifestyle_laws", "label": "Lifestyle Laws", "negPole": "Ascetic / Minimalist", "posPole": "Ceremonial / Regulated" },
+    { "key": "philosophy", "label": "Philosophy", "negPole": "Fatalist / Endurance", "posPole": "Eudaimonist / Flourishing" },
+    { "key": "community_building", "label": "Community Building", "negPole": "Solitary / Contemplative", "posPole": "Communal / Mutual Aid" },
+    { "key": "theodicy", "label": "Theodicy", "negPole": "Dualist / Suffering-Test", "posPole": "Providential / Redemptive" },
+    { "key": "teleology", "label": "Teleology", "negPole": "Cyclical / Present", "posPole": "Millennial / Apocalyptic" },
+    { "key": "rites_of_passage", "label": "Rites of Passage", "negPole": "Informal / Household", "posPole": "Liturgical / Clerical" },
+    { "key": "authority", "label": "Authority", "negPole": "Decentralized / Conciliar", "posPole": "Hierarchical / Magisterial" },
+    { "key": "social_pacification", "label": "Social Pacification", "negPole": "Defiant / Prophetic", "posPole": "Harmonious / Quietist" }
+  ],
+  "units": {
+    "proselytizer": { "label": "Proselytizer", "mp": 3.0, "cost": 40, "canConvert": true, "canFight": false, "attack": 0, "hp": 12, "vision": 3, "requiresStructure": null },
+    "zealot": { "label": "Zealot", "mp": 3.0, "cost": 45, "canConvert": false, "canFight": true, "attack": 10, "hp": 22, "vision": 4, "requiresStructure": "militant_order" },
+    "saint": { "label": "Living Saint", "mp": 4.5, "cost": null, "canConvert": true, "canFight": true, "attack": 15, "hp": 30, "vision": 4, "requiresStructure": null }
+  },
+  "structures": {
+    "temple": { "label": "Temple", "cost": 65, "influence": 28, "treasuryBonus": 6.0, "driftMultiplier": 0.92, "retentionBonus": 0.15, "unlocksUnit": null },
+    "shrine": { "label": "Shrine", "cost": 35, "influence": 10, "treasuryBonus": 1.5, "driftMultiplier": 0.95, "retentionBonus": 0.12, "unlocksUnit": null },
+    "monastery": { "label": "Monastery", "cost": 50, "influence": 12, "treasuryBonus": 2.0, "driftMultiplier": 0.72, "retentionBonus": 0.16, "unlocksUnit": null },
+    "seminary": { "label": "Seminary", "cost": 55, "influence": 14, "treasuryBonus": 1.0, "driftMultiplier": 0.90, "retentionBonus": 0.10, "unlocksUnit": null },
+    "burial_ground": { "label": "Burial Ground", "cost": 30, "influence": 6, "treasuryBonus": 0.5, "driftMultiplier": 0.96, "retentionBonus": 0.24, "unlocksUnit": null },
+    "ecclesiastical_court": { "label": "Ecclesiastical Court", "cost": 60, "influence": 16, "treasuryBonus": 1.5, "driftMultiplier": 0.85, "retentionBonus": 0.18, "unlocksUnit": null },
+    "scriptorium": { "label": "Scriptorium", "cost": 55, "influence": 12, "treasuryBonus": 1.5, "driftMultiplier": 0.82, "retentionBonus": 0.14, "unlocksUnit": null },
+    "militant_order": { "label": "Militant Order", "cost": 60, "influence": 14, "treasuryBonus": 0.0, "driftMultiplier": 0.95, "retentionBonus": 0.12, "unlocksUnit": "zealot" }
+  },
+  "simulation": {
+    "startingTreasury": 120,
+    "baseTilePop": 100,
+    "baseConvertPower": 64,
+    "folkBaseInfluence": 16,
+    "tileOfferingBase": 4.0
   }
 }
