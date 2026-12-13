@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Schism — Phase 2 Chunked Isometric Renderer</title>
+    <title>Schism — Phase 3 Core Turn Simulation</title>
     <link rel="stylesheet" href="./styles/main.css" />
   </head>
   <body>
     <header class="topbar">
       <h1>Schism</h1>
+      <div id="hud-summary" class="hud-summary">Loading…</div>
       <div class="controls">
         <label>
           Map
@@ -23,28 +24,34 @@
           <input id="seed-input" type="text" spellcheck="false" />
         </label>
         <button id="reroll-btn" type="button">Reroll</button>
-        <button id="generate-btn" type="button" class="primary">Generate</button>
+        <button id="generate-btn" type="button">New Map</button>
         <button id="fog-toggle-btn" type="button">Fog: Active</button>
         <button id="center-btn" type="button">Center Unit</button>
+        <button id="end-turn-btn" type="button" class="primary">End Turn</button>
       </div>
     </header>
 
     <main class="workspace">
       <div class="viewport">
         <canvas id="map-canvas"></canvas>
+        <div id="status-line" class="status-banner"></div>
       </div>
       <aside class="inspector">
         <section>
-          <h2>Picked Tile</h2>
+          <h2>Selected Tile</h2>
           <table class="diag-table">
             <tbody id="tile-body"></tbody>
           </table>
         </section>
         <section>
-          <h2>Renderer &amp; Grid</h2>
-          <table class="diag-table">
-            <tbody id="perf-body"></tbody>
-          </table>
+          <h2>Turn Actions</h2>
+          <div class="action-controls">
+            <button id="convert-btn" type="button" class="primary">Convert Tile</button>
+            <select id="structure-select"></select>
+            <button id="build-btn" type="button">Build Structure</button>
+            <button id="train-pros-btn" type="button">Train Proselytizer</button>
+            <button id="train-zealot-btn" type="button">Train Zealot</button>
+          </div>
         </section>
         <section>
           <h2>PNG Sprite Override</h2>
