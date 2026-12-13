@@ -16,7 +16,7 @@
     "rival_major": { "src": null, "anchorX": 0.5, "anchorY": 0.78, "scale": 1.0 }
   },
   "units": {
-    "proselytizer": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
+    "proselytizer": { "src": "./assets/sprites/units/proselytizer.png", "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
     "zealot": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
     "saint": { "src": null, "anchorX": 0.5, "anchorY": 0.85, "scale": 1.08 }
   }
