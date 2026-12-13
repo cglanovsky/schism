@@ -11,9 +11,9 @@
     "mountain": { "src": null, "anchorX": 0.5, "anchorY": 0.72, "scale": 1.0 }
   },
   "settlements": {
-    "hamlet": { "src": null, "anchorX": 0.5, "anchorY": 0.75, "scale": 1.0 },
-    "town": { "src": null, "anchorX": 0.5, "anchorY": 0.75, "scale": 1.0 },
-    "rival_major": { "src": null, "anchorX": 0.5, "anchorY": 0.78, "scale": 1.0 }
+    "hamlet": { "src": "./assets/sprites/settlements/rival_major.png", "anchorX": 0.5, "anchorY": 0.75, "scale": 1.0 },
+    "town": { "src": "./assets/sprites/settlements/rival_major.png", "anchorX": 0.5, "anchorY": 0.75, "scale": 1.0 },
+    "rival_major": { "src": "./assets/sprites/settlements/rival_major.png", "anchorX": 0.5, "anchorY": 0.78, "scale": 1.0 }
   },
   "units": {
     "proselytizer": { "src": "./assets/sprites/units/proselytizer.png", "anchorX": 0.5, "anchorY": 0.85, "scale": 1.0 },
