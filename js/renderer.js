@@ -206,6 +206,8 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
   let units = [];
   let hoveredTile = null;
   let selectedTile = null;
+  let reachableSet = new Set();
+  let tileOverlayProvider = null;
   let cssWidth = 1;
   let cssHeight = 1;
   let dpr = 1;
@@ -264,6 +266,15 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     }
 
     orderedChunks = chunks.slice().sort((a, b) => a.cx + a.cy - (b.cx + b.cy) || a.cy - b.cy);
+  }
+
+  function markTileDirty(tileIndex) {
+    if (!world) return;
+    const size = world.grid.size;
+    const gx = tileIndex % size;
+    const gy = (tileIndex - gx) / size;
+    const chIdx = Math.floor(gy / CHUNK_SIZE) * chunksPerSide + Math.floor(gx / CHUNK_SIZE);
+    if (chunks[chIdx]) chunks[chIdx].dirty = true;
   }
 
   function markChunksDirty(indices) {
@@ -363,27 +374,34 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     cctx.restore();
   }
 
-  function drawSettlementTile(cctx, settlement, lx, ly) {
+  function drawSettlementTile(cctx, settlement, overlay, lx, ly) {
     const sprite = spriteRegistry.getEntry("settlements", settlement.tier);
     if (sprite) {
       drawAnchoredSprite(cctx, sprite, lx, ly);
-      return;
-    }
-    traceDiamond(cctx, lx, ly, TILE_HW * 0.78, TILE_HH * 0.78);
-    cctx.fillStyle =
-      settlement.tier === "rival_major"
-        ? "#8E2F2B"
-        : settlement.tier === "town"
-          ? "#9E6638"
-          : "#B98856";
-    cctx.fill();
-    cctx.strokeStyle = "#F5EBD6";
-    cctx.lineWidth = 1.0;
-    cctx.stroke();
+    } else {
+      traceDiamond(cctx, lx, ly, TILE_HW * 0.78, TILE_HH * 0.78);
+      cctx.fillStyle =
+        settlement.tier === "rival_major"
+          ? "#8E2F2B"
+          : settlement.tier === "town"
+            ? "#9E6638"
+            : "#B98856";
+      cctx.fill();
+      cctx.strokeStyle = overlay?.faithColor || "#F5EBD6";
+      cctx.lineWidth = overlay?.faithColor ? 2.1 : 1.0;
+      cctx.stroke();
 
-    cctx.fillStyle = settlement.tier === "rival_major" ? "#F0CFA0" : "#F7F0E2";
-    const blockH = settlement.tier === "rival_major" ? 8 : settlement.tier === "town" ? 6 : 4;
-    cctx.fillRect(lx - 4, ly - blockH, 8, blockH);
+      cctx.fillStyle = settlement.tier === "rival_major" ? "#F0CFA0" : "#F7F0E2";
+      const blockH = settlement.tier === "rival_major" ? 8 : settlement.tier === "town" ? 6 : 4;
+      cctx.fillRect(lx - 4, ly - blockH, 8, blockH);
+    }
+
+    if (overlay && overlay.structureCount > 0) {
+      for (let i = 0; i < Math.min(4, overlay.structureCount); i++) {
+        cctx.fillStyle = "#F0C975";
+        cctx.fillRect(lx - 9 + i * 5, ly + 4, 3.2, 3.2);
+      }
+    }
   }
 
   function bakeChunk(chunk) {
@@ -423,7 +441,8 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
 
         const sid = settlementId[idx];
         if (sid !== -1) {
-          drawSettlementTile(cctx, world.settlements[sid], lx, ly);
+          const overlay = tileOverlayProvider ? tileOverlayProvider(idx) : null;
+          drawSettlementTile(cctx, world.settlements[sid], overlay, lx, ly);
         }
 
         if (visibility === FOG_STATE.SHROUDED) {
@@ -457,15 +476,18 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     ctx.fill();
 
     ctx.fillStyle = unit.isPlayer ? "#F7F4EC" : "#C23B35";
-    ctx.strokeStyle = "#1F2A3A";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = unit.type === "zealot" ? "#9A6E2F" : "#1F2A3A";
+    ctx.lineWidth = unit.type === "zealot" ? 2.6 : 2;
     ctx.beginPath();
-    ctx.arc(sx, sy - 9, unit.type === "saint" ? 7.5 : 6.2, 0, Math.PI * 2);
+    ctx.arc(sx, sy - 9, unit.type === "saint" ? 7.8 : 6.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#9A6E2F";
-    ctx.fillRect(sx - 1.5, sy - 19, 3, 6);
+    ctx.fillStyle = unit.isPlayer ? "#1F2A3A" : "#FFFFFF";
+    ctx.font = "bold 8px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(unit.type === "zealot" ? "Z" : unit.type === "saint" ? "S" : "P", sx, sy - 9);
     ctx.restore();
   }
 
@@ -547,6 +569,19 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
       visibleChunks++;
     }
 
+    const size = world.grid.size;
+    reachableSet.forEach((tileIdx) => {
+      const gx = tileIdx % size;
+      const gy = (tileIdx - gx) / size;
+      const { sx, sy } = gridToWorld(gx, gy);
+      traceDiamond(ctx, sx, sy, TILE_HW - 2, TILE_HH - 1);
+      ctx.fillStyle = "rgba(240, 201, 117, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(240, 201, 117, 0.55)";
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+    });
+
     if (selectedTile) {
       const { sx, sy } = gridToWorld(selectedTile.gx, selectedTile.gy);
       traceDiamond(ctx, sx, sy, TILE_HW - 1, TILE_HH - 0.5);
@@ -584,6 +619,12 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     setUnits(nextUnits) {
       units = nextUnits;
     },
+    setTileOverlayProvider(fn) {
+      tileOverlayProvider = fn;
+    },
+    setReachableTiles(tileIndexSet) {
+      reachableSet = tileIndexSet;
+    },
     setFogEnabled(enabled) {
       if (fogEnabled !== enabled) {
         fogEnabled = enabled;
@@ -596,6 +637,7 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     setSelectedTile(tile) {
       selectedTile = tile;
     },
+    markTileDirty,
     markChunksDirty,
     markAllChunksDirty,
     pickTile,
