@@ -1,1 +1,25 @@
-
+{
+  "consonants": ["b", "ç", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "r", "s", "ş", "t", "v", "w", "y", "z"],
+  "shortVowels": ["a", "e", "i", "o", "u"],
+  "longVowels": ["ā", "ē", "ī", "ō", "ū"],
+  "longVowelWeight": 0.25,
+  "templates": [
+    { "pattern": "CV", "weight": 0.48 },
+    { "pattern": "CVC", "weight": 0.40 },
+    { "pattern": "VC", "weight": 0.12 }
+  ],
+  "syllableWeights": [
+    { "count": 1, "weight": 0.42 },
+    { "count": 2, "weight": 0.46 },
+    { "count": 3, "weight": 0.12 }
+  ],
+  "placeJoiner": "'",
+  "saintJoiner": "-",
+  "forbiddenClusters": [
+    "çş", "şç", "pb", "bp", "kg", "gk", "dt", "td",
+    "jj", "çç", "şş", "sz", "zs", "fv", "vf", "cg",
+    "gc", "şs", "sş", "ww", "yy", "hh"
+  ],
+  "religionSuffix": "ism",
+  "adherentSuffix": "ite"
+}
