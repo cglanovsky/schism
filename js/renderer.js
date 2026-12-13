@@ -194,6 +194,12 @@ function drawAnchoredSprite(ctx, entry, cx, cy) {
   ctx.drawImage(image, dx, dy, drawW, drawH);
 }
 
+function driftColor(drift) {
+  if (drift >= 60) return "#C83E37";
+  if (drift >= 25) return "#D99B26";
+  return "#2E8B6E";
+}
+
 export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
   const ctx = canvas.getContext("2d");
   const terrainPalette = TERRAIN_NAMES.map((name) => appConfig.terrain[name].color);
@@ -203,7 +209,9 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
   let orderedChunks = [];
   let chunksPerSide = 0;
   let fogEnabled = true;
+  let overlayMode = "faith";
   let units = [];
+  let pilgrimages = [];
   let hoveredTile = null;
   let selectedTile = null;
   let reachableSet = new Set();
@@ -380,12 +388,16 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
       drawAnchoredSprite(cctx, sprite, lx, ly);
     } else {
       traceDiamond(cctx, lx, ly, TILE_HW * 0.78, TILE_HH * 0.78);
-      cctx.fillStyle =
-        settlement.tier === "rival_major"
-          ? "#8E2F2B"
-          : settlement.tier === "town"
-            ? "#9E6638"
-            : "#B98856";
+      if (overlayMode === "drift" && overlay?.hasFaith) {
+        cctx.fillStyle = driftColor(overlay.drift ?? 0);
+      } else {
+        cctx.fillStyle =
+          settlement.tier === "rival_major"
+            ? "#8E2F2B"
+            : settlement.tier === "town"
+              ? "#9E6638"
+              : "#B98856";
+      }
       cctx.fill();
       cctx.strokeStyle = overlay?.faithColor || "#F5EBD6";
       cctx.lineWidth = overlay?.faithColor ? 2.1 : 1.0;
@@ -394,6 +406,13 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
       cctx.fillStyle = settlement.tier === "rival_major" ? "#F0CFA0" : "#F7F0E2";
       const blockH = settlement.tier === "rival_major" ? 8 : settlement.tier === "town" ? 6 : 4;
       cctx.fillRect(lx - 4, ly - blockH, 8, blockH);
+    }
+
+    if (overlay?.hasMartyrAura) {
+      traceDiamond(cctx, lx, ly, TILE_HW * 0.88, TILE_HH * 0.88);
+      cctx.strokeStyle = "#FFE59A";
+      cctx.lineWidth = 1.6;
+      cctx.stroke();
     }
 
     if (overlay && overlay.structureCount > 0) {
@@ -457,6 +476,30 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     dirtyBakeCount++;
   }
 
+  function drawPilgrimageRoutes() {
+    if (!world || pilgrimages.length === 0) return;
+    const size = world.grid.size;
+    ctx.save();
+    ctx.strokeStyle = "rgba(240, 201, 117, 0.72)";
+    ctx.lineWidth = 1.8 / Math.max(0.6, Math.sqrt(camera.zoom));
+    ctx.setLineDash([5, 4]);
+    for (let i = 0; i < pilgrimages.length; i++) {
+      const tiles = pilgrimages[i].shrineTiles;
+      if (!tiles || tiles.length < 3) continue;
+      ctx.beginPath();
+      for (let j = 0; j <= tiles.length; j++) {
+        const idx = tiles[j % tiles.length];
+        const gx = idx % size;
+        const gy = (idx - gx) / size;
+        const { sx, sy } = gridToWorld(gx, gy);
+        if (j === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function drawUnit(unit) {
     const { size, fog } = world.grid;
     if (fogEnabled && !unit.isPlayer && fog[unit.gy * size + unit.gx] !== FOG_STATE.VISIBLE) {
@@ -470,14 +513,22 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     }
 
     ctx.save();
+    if (unit.type === "saint") {
+      ctx.strokeStyle = "#F0C975";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(sx, sy - 9, 11.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
     ctx.beginPath();
     ctx.ellipse(sx, sy + 2, 8, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = unit.isPlayer ? "#F7F4EC" : "#C23B35";
-    ctx.strokeStyle = unit.type === "zealot" ? "#9A6E2F" : "#1F2A3A";
-    ctx.lineWidth = unit.type === "zealot" ? 2.6 : 2;
+    ctx.strokeStyle = unit.role === "zealot" ? "#9A6E2F" : "#1F2A3A";
+    ctx.lineWidth = unit.role === "zealot" ? 2.6 : 2;
     ctx.beginPath();
     ctx.arc(sx, sy - 9, unit.type === "saint" ? 7.8 : 6.6, 0, Math.PI * 2);
     ctx.fill();
@@ -487,7 +538,7 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     ctx.font = "bold 8px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(unit.type === "zealot" ? "Z" : unit.type === "saint" ? "S" : "P", sx, sy - 9);
+    ctx.fillText(unit.type === "saint" ? "S" : unit.type === "zealot" ? "Z" : "P", sx, sy - 9);
     ctx.restore();
   }
 
@@ -569,6 +620,8 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
       visibleChunks++;
     }
 
+    drawPilgrimageRoutes();
+
     const size = world.grid.size;
     reachableSet.forEach((tileIdx) => {
       const gx = tileIdx % size;
@@ -618,6 +671,16 @@ export function createChunkedRenderer(canvas, appConfig, spriteRegistry) {
     },
     setUnits(nextUnits) {
       units = nextUnits;
+    },
+    setPilgrimages(nextPilgrimages) {
+      pilgrimages = nextPilgrimages ?? [];
+    },
+    setOverlayMode(mode) {
+      const next = mode === "drift" ? "drift" : "faith";
+      if (overlayMode !== next) {
+        overlayMode = next;
+        markAllChunksDirty();
+      }
     },
     setTileOverlayProvider(fn) {
       tileOverlayProvider = fn;
